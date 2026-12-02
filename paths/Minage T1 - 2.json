@@ -1,0 +1,781 @@
+{
+  "name": "Minage T1 - 2",
+  "checkpoints": [
+    {
+      "x": 27.7,
+      "y": 97.0,
+      "z": -91.7,
+      "yaw": 60.1,
+      "pitch": 0.9,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 27.7,
+      "y": 97.0,
+      "z": -91.7,
+      "yaw": 109.3,
+      "pitch": -3.9,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        26,
+        98,
+        -93
+      ],
+      "block": "coal_ore?"
+    },
+    {
+      "x": 27.7,
+      "y": 97.0,
+      "z": -91.7,
+      "yaw": 41.0,
+      "pitch": 21.2,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        24,
+        96,
+        -89
+      ],
+      "block": "coal_ore?"
+    },
+    {
+      "x": 23.661,
+      "y": 97.0,
+      "z": -88.679,
+      "yaw": 75.4,
+      "pitch": 26.6,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 23.653,
+      "y": 97.0,
+      "z": -88.677,
+      "yaw": 121.5,
+      "pitch": 17.1,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        20,
+        97,
+        -91
+      ],
+      "block": "gold_ore?"
+    },
+    {
+      "x": 23.653,
+      "y": 97.0,
+      "z": -88.677,
+      "yaw": 154.7,
+      "pitch": 16.7,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        22,
+        97,
+        -92
+      ],
+      "block": "iron_ore?"
+    },
+    {
+      "x": 23.653,
+      "y": 97.0,
+      "z": -88.677,
+      "yaw": 14.5,
+      "pitch": 50.4,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        23,
+        96,
+        -88
+      ],
+      "block": "coal_ore?"
+    },
+    {
+      "x": 23.653,
+      "y": 97.0,
+      "z": -88.677,
+      "yaw": -32.9,
+      "pitch": 55.4,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        24,
+        95,
+        -88
+      ],
+      "block": "coal_ore?"
+    },
+    {
+      "x": 21.072,
+      "y": 96.0,
+      "z": -83.579,
+      "yaw": 41.1,
+      "pitch": 33.9,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 21.072,
+      "y": 96.0,
+      "z": -83.579,
+      "yaw": 39.3,
+      "pitch": 32.3,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        19,
+        95,
+        -82
+      ],
+      "block": "coal_ore?"
+    },
+    {
+      "x": 21.072,
+      "y": 96.0,
+      "z": -83.579,
+      "yaw": 48.6,
+      "pitch": 26.7,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        18,
+        95,
+        -82
+      ],
+      "block": "coal_ore?"
+    },
+    {
+      "x": 21.072,
+      "y": 96.0,
+      "z": -83.579,
+      "yaw": -56.5,
+      "pitch": 84.1,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        21,
+        95,
+        -84
+      ],
+      "block": "coal_ore?"
+    },
+    {
+      "x": 22.548,
+      "y": 96.0,
+      "z": -82.205,
+      "yaw": -47.1,
+      "pitch": 21.6,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 22.649,
+      "y": 96.0,
+      "z": -82.111,
+      "yaw": -49.8,
+      "pitch": 31.2,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        24,
+        95,
+        -81
+      ],
+      "block": "coal_ore?"
+    },
+    {
+      "x": 32.309,
+      "y": 96.0,
+      "z": -82.666,
+      "yaw": -79.1,
+      "pitch": 20.8,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 32.445,
+      "y": 96.0,
+      "z": -82.644,
+      "yaw": 63.5,
+      "pitch": 35.2,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        30,
+        95,
+        -82
+      ],
+      "block": "iron_ore?"
+    },
+    {
+      "x": 32.445,
+      "y": 96.0,
+      "z": -82.644,
+      "yaw": -33.6,
+      "pitch": 24.3,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        34,
+        95,
+        -80
+      ],
+      "block": "gold_ore?"
+    },
+    {
+      "x": 32.445,
+      "y": 96.0,
+      "z": -82.644,
+      "yaw": -90.7,
+      "pitch": 29.2,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        35,
+        95,
+        -83
+      ],
+      "block": "coal_ore?"
+    },
+    {
+      "x": 36.972,
+      "y": 96.0,
+      "z": -82.593,
+      "yaw": -83.6,
+      "pitch": 42.6,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 36.972,
+      "y": 96.0,
+      "z": -82.593,
+      "yaw": -84.1,
+      "pitch": 44.7,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        38,
+        95,
+        -83
+      ],
+      "block": "coal_ore?"
+    },
+    {
+      "x": 41.55,
+      "y": 96.0,
+      "z": -82.28,
+      "yaw": -65.4,
+      "pitch": 11.9,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 48.181,
+      "y": 96.0,
+      "z": -77.171,
+      "yaw": -36.6,
+      "pitch": 38.9,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 48.188,
+      "y": 96.0,
+      "z": -77.167,
+      "yaw": -37.9,
+      "pitch": 38.6,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        49,
+        95,
+        -76
+      ],
+      "block": "gold_ore?"
+    },
+    {
+      "x": 48.188,
+      "y": 96.0,
+      "z": -77.167,
+      "yaw": 122.9,
+      "pitch": 37.2,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        46,
+        95,
+        -79
+      ],
+      "block": "coal_ore?"
+    },
+    {
+      "x": 57.365,
+      "y": 96.0,
+      "z": -78.64,
+      "yaw": -130.6,
+      "pitch": 27.7,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 57.373,
+      "y": 96.0,
+      "z": -78.643,
+      "yaw": -163.5,
+      "pitch": 22.2,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        58,
+        95,
+        -83
+      ],
+      "block": "coal_ore?"
+    },
+    {
+      "x": 57.373,
+      "y": 96.0,
+      "z": -78.643,
+      "yaw": -174.7,
+      "pitch": 29.2,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        57,
+        95,
+        -82
+      ],
+      "block": "coal_ore?"
+    },
+    {
+      "x": 57.373,
+      "y": 96.0,
+      "z": -78.643,
+      "yaw": 131.1,
+      "pitch": 30.9,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        55,
+        95,
+        -81
+      ],
+      "block": "gold_ore?"
+    },
+    {
+      "x": 57.373,
+      "y": 96.0,
+      "z": -78.643,
+      "yaw": 111.5,
+      "pitch": 30.0,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        54,
+        95,
+        -80
+      ],
+      "block": "coal_ore?"
+    },
+    {
+      "x": 57.373,
+      "y": 96.0,
+      "z": -78.643,
+      "yaw": -76.5,
+      "pitch": 38.8,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        59,
+        95,
+        -79
+      ],
+      "block": "coal_ore?"
+    },
+    {
+      "x": 66.557,
+      "y": 97.0,
+      "z": -76.281,
+      "yaw": -77.0,
+      "pitch": 29.4,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 66.565,
+      "y": 97.0,
+      "z": -76.279,
+      "yaw": -77.0,
+      "pitch": 29.4,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        69,
+        96,
+        -76
+      ],
+      "block": "gold_ore?"
+    },
+    {
+      "x": 66.565,
+      "y": 97.0,
+      "z": -76.279,
+      "yaw": -24.0,
+      "pitch": 68.2,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        66,
+        96,
+        -76
+      ],
+      "block": "coal_ore?"
+    },
+    {
+      "x": 66.565,
+      "y": 97.0,
+      "z": -76.279,
+      "yaw": -2.4,
+      "pitch": 45.1,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        66,
+        96,
+        -75
+      ],
+      "block": "coal_ore?"
+    },
+    {
+      "x": 66.048,
+      "y": 97.5,
+      "z": -85.717,
+      "yaw": -165.7,
+      "pitch": 22.6,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 66.048,
+      "y": 97.5,
+      "z": -85.717,
+      "yaw": -129.2,
+      "pitch": 31.5,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        67,
+        97,
+        -88
+      ],
+      "block": "gold_ore?"
+    },
+    {
+      "x": 66.048,
+      "y": 97.5,
+      "z": -85.717,
+      "yaw": -69.0,
+      "pitch": 30.9,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        69,
+        96,
+        -85
+      ],
+      "block": "coal_ore?"
+    },
+    {
+      "x": 66.048,
+      "y": 97.5,
+      "z": -85.717,
+      "yaw": -66.0,
+      "pitch": 37.2,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        68,
+        96,
+        -85
+      ],
+      "block": "coal_ore?"
+    },
+    {
+      "x": 66.364,
+      "y": 98.25,
+      "z": -87.911,
+      "yaw": -171.8,
+      "pitch": 30.4,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 71.054,
+      "y": 98.0,
+      "z": -93.696,
+      "yaw": -133.7,
+      "pitch": 27.9,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 71.061,
+      "y": 98.0,
+      "z": -93.702,
+      "yaw": -116.4,
+      "pitch": 22.2,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        74,
+        97,
+        -96
+      ],
+      "block": "gold_ore?"
+    },
+    {
+      "x": 71.061,
+      "y": 98.0,
+      "z": -93.702,
+      "yaw": -80.3,
+      "pitch": 54.7,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        72,
+        97,
+        -94
+      ],
+      "block": "iron_ore?"
+    },
+    {
+      "x": 71.061,
+      "y": 98.0,
+      "z": -93.702,
+      "yaw": 79.6,
+      "pitch": 29.8,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        68,
+        97,
+        -94
+      ],
+      "block": "coal_ore?"
+    },
+    {
+      "x": 71.061,
+      "y": 98.0,
+      "z": -93.702,
+      "yaw": 66.6,
+      "pitch": 30.1,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        68,
+        97,
+        -93
+      ],
+      "block": "coal_ore?"
+    },
+    {
+      "x": 71.061,
+      "y": 98.0,
+      "z": -93.702,
+      "yaw": -37.4,
+      "pitch": 22.9,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        73,
+        97,
+        -91
+      ],
+      "block": "coal_ore?"
+    },
+    {
+      "x": 85.731,
+      "y": 98.0,
+      "z": -100.129,
+      "yaw": -174.8,
+      "pitch": 34.9,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 85.734,
+      "y": 98.0,
+      "z": -100.13,
+      "yaw": 171.5,
+      "pitch": 53.1,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        85,
+        97,
+        -102
+      ],
+      "block": "coal_ore?"
+    },
+    {
+      "x": 85.734,
+      "y": 98.0,
+      "z": -100.13,
+      "yaw": 73.3,
+      "pitch": 49.5,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        84,
+        97,
+        -100
+      ],
+      "block": "coal_ore?"
+    },
+    {
+      "x": 85.734,
+      "y": 98.0,
+      "z": -100.13,
+      "yaw": 77.9,
+      "pitch": 27.0,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        82,
+        97,
+        -100
+      ],
+      "block": "coal_ore?"
+    },
+    {
+      "x": 88.751,
+      "y": 98.0,
+      "z": -102.506,
+      "yaw": -125.0,
+      "pitch": 7.0,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 89.137,
+      "y": 98.0,
+      "z": -102.778,
+      "yaw": -161.2,
+      "pitch": -20.4,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        90,
+        100,
+        -106
+      ],
+      "block": "gold_ore?"
+    },
+    {
+      "x": 94.912,
+      "y": 97.0,
+      "z": -96.125,
+      "yaw": -59.3,
+      "pitch": 37.3,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 94.918,
+      "y": 97.0,
+      "z": -96.119,
+      "yaw": -118.0,
+      "pitch": 27.6,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        97,
+        96,
+        -98
+      ],
+      "block": "coal_ore?"
+    },
+    {
+      "x": 94.918,
+      "y": 97.0,
+      "z": -96.119,
+      "yaw": -174.8,
+      "pitch": 30.9,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        95,
+        96,
+        -99
+      ],
+      "block": "coal_ore?"
+    },
+    {
+      "x": 94.918,
+      "y": 97.0,
+      "z": -96.119,
+      "yaw": -172.1,
+      "pitch": 25.8,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        95,
+        96,
+        -100
+      ],
+      "block": "coal_ore?"
+    },
+    {
+      "x": 94.918,
+      "y": 97.0,
+      "z": -96.119,
+      "yaw": -116.9,
+      "pitch": 77.8,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        95,
+        96,
+        -97
+      ],
+      "block": "coal_ore?"
+    }
+  ]
+}

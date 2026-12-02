@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Données propres à la machine (résolution / GUI scale, calibration souris)
+font.json
+config.json
+
+# Captures d'écran et fichiers temporaires
+captures/
+*.tmp
+
+# Réglages locaux de Claude Code
+.claude/settings.local.json

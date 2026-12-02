@@ -1,0 +1,331 @@
+{
+  "name": "Argent - 1",
+  "checkpoints": [
+    {
+      "x": 46.815,
+      "y": 105.375,
+      "z": -114.878,
+      "yaw": -170.5,
+      "pitch": 2.4,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 45.254,
+      "y": 105.375,
+      "z": -114.871,
+      "yaw": -171.2,
+      "pitch": -12.7,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        45,
+        107,
+        -118
+      ],
+      "block": "note_blo?k"
+    },
+    {
+      "x": 45.254,
+      "y": 105.375,
+      "z": -114.871,
+      "yaw": -135.2,
+      "pitch": 7.5,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        48,
+        106,
+        -119
+      ],
+      "block": "note_blo?k"
+    },
+    {
+      "x": 45.037,
+      "y": 108.0,
+      "z": -101.13,
+      "yaw": 0.3,
+      "pitch": 17.3,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 53.035,
+      "y": 108.0,
+      "z": -103.875,
+      "yaw": -122.9,
+      "pitch": 9.0,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 53.035,
+      "y": 108.0,
+      "z": -103.875,
+      "yaw": -128.1,
+      "pitch": 6.3,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        54,
+        109,
+        -106
+      ],
+      "block": "note_blo?k"
+    },
+    {
+      "x": 52.643,
+      "y": 109.0,
+      "z": -98.042,
+      "yaw": -133.5,
+      "pitch": 28.2,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 52.643,
+      "y": 109.0,
+      "z": -98.042,
+      "yaw": -117.2,
+      "pitch": 26.8,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        55,
+        108,
+        -100
+      ],
+      "block": "note_blo?k"
+    },
+    {
+      "x": 58.751,
+      "y": 110.0,
+      "z": -93.228,
+      "yaw": -114.8,
+      "pitch": 18.9,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 68.177,
+      "y": 111.0,
+      "z": -100.264,
+      "yaw": -128.6,
+      "pitch": 13.8,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 68.177,
+      "y": 111.0,
+      "z": -100.264,
+      "yaw": -173.4,
+      "pitch": 18.6,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        68,
+        111,
+        -104
+      ],
+      "block": "note_blo?k"
+    },
+    {
+      "x": 72.234,
+      "y": 111.0,
+      "z": -94.018,
+      "yaw": 14.7,
+      "pitch": 47.1,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 72.234,
+      "y": 111.0,
+      "z": -94.018,
+      "yaw": 15.1,
+      "pitch": 46.8,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        71,
+        110,
+        -93
+      ],
+      "block": "note_blo?k"
+    },
+    {
+      "x": 86.899,
+      "y": 111.0,
+      "z": -88.42,
+      "yaw": -82.2,
+      "pitch": 15.6,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 86.899,
+      "y": 111.0,
+      "z": -88.42,
+      "yaw": -89.6,
+      "pitch": 34.5,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        89,
+        110,
+        -89
+      ],
+      "block": "note_blo?k"
+    },
+    {
+      "x": 89.47,
+      "y": 111.0,
+      "z": -79.911,
+      "yaw": -16.7,
+      "pitch": 26.2,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 89.47,
+      "y": 111.0,
+      "z": -79.911,
+      "yaw": -105.9,
+      "pitch": 39.5,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        91,
+        110,
+        -81
+      ],
+      "block": "note_blo?k"
+    },
+    {
+      "x": 89.381,
+      "y": 111.0,
+      "z": -73.103,
+      "yaw": 0.1,
+      "pitch": 16.5,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 89.381,
+      "y": 111.0,
+      "z": -73.103,
+      "yaw": -1.7,
+      "pitch": 4.7,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        89,
+        112,
+        -69
+      ],
+      "block": "note_blo?k"
+    },
+    {
+      "x": 73.435,
+      "y": 111.125,
+      "z": -69.3,
+      "yaw": 84.0,
+      "pitch": 8.3,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 71.131,
+      "y": 111.125,
+      "z": -70.459,
+      "yaw": 115.3,
+      "pitch": 32.7,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 71.131,
+      "y": 111.125,
+      "z": -70.459,
+      "yaw": 18.7,
+      "pitch": 9.1,
+      "action": "mine",
+      "duration": null,
+      "target": [
+        70,
+        112,
+        -69
+      ],
+      "block": "note_blo?k"
+    },
+    {
+      "x": 67.726,
+      "y": 111.375,
+      "z": -70.47,
+      "yaw": 115.6,
+      "pitch": 12.2,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 61.645,
+      "y": 111.0,
+      "z": -84.899,
+      "yaw": 160.5,
+      "pitch": 6.2,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 56.744,
+      "y": 110.0,
+      "z": -93.662,
+      "yaw": -57.2,
+      "pitch": 17.7,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    },
+    {
+      "x": 43.505,
+      "y": 107.0,
+      "z": -106.074,
+      "yaw": 178.1,
+      "pitch": 13.2,
+      "action": "walk",
+      "duration": null,
+      "target": null,
+      "block": null
+    }
+  ]
+}
