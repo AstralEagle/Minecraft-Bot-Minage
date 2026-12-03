@@ -168,8 +168,10 @@ class Controller:
         dy = wrap(yaw - s.yaw)
         dp = 0.0 if pitch is None else max(-90.0, min(90.0, pitch)) - s.pitch
         smooth = max(0.0, min(1.0, cfg.camera_smooth))
+        speed = max(0.1, cfg.camera_speed / 100.0)
         gain *= 1.0 - 0.6 * smooth          # rotation plus lente quand c'est doux
-        step = cfg.max_turn_step * (1.0 - 0.7 * smooth)
+        gain = min(0.95, gain * speed)      # gain < 1 : la latence ferait osciller
+        step = cfg.max_turn_step * (1.0 - 0.7 * smooth) * speed
         mx = _clamp(dy * gain, step) / cfg.deg_per_count_yaw
         my = _clamp(dp * gain, step) / cfg.deg_per_count_pitch
         self._smooth_move(mx, my, smooth)

@@ -12,7 +12,7 @@ import re
 import sys
 import threading
 import tkinter as tk
-from dataclasses import astuple, fields, replace
+from dataclasses import astuple, replace
 from tkinter import messagebox, simpledialog, ttk
 from tkinter.scrolledtext import ScrolledText
 from types import SimpleNamespace
@@ -21,6 +21,7 @@ from .config import Config
 from .controller import wrap
 from .hotkeys import run_hotkey_loop
 from .paths import Checkpoint, MinePath, list_paths
+from .settings_ui import SettingsPanel
 
 POLL_MS = 150
 DRAG_ICON = "≡"  # poignée de glisser-déposer (colonne #)
@@ -165,25 +166,10 @@ class MinageGUI:
         return tab
 
     def _build_config_tab(self, parent) -> ttk.Frame:
-        tab = ttk.Frame(parent, padding=10)
-        grid = ttk.Frame(tab)
-        grid.pack(fill="x")
-        self.cfg_vars: dict[str, tk.StringVar] = {}
-        for i, f in enumerate(fields(Config)):
-            r, c = i % 9, (i // 9) * 2
-            ttk.Label(grid, text=f.name).grid(row=r, column=c, sticky="w", padx=(0 if c == 0 else 20, 6), pady=2)
-            var = tk.StringVar()
-            ttk.Entry(grid, textvariable=var, width=24).grid(row=r, column=c + 1, sticky="w", pady=2)
-            self.cfg_vars[f.name] = var
-        btns = ttk.Frame(tab)
-        btns.pack(fill="x", pady=(12, 0))
-        ttk.Button(btns, text="Enregistrer dans config.json", command=self.on_save_config).pack(side="left")
-        ttk.Button(btns, text="Annuler les modifications", command=self._load_config_vars).pack(side="left", padx=6)
-        ttk.Label(tab, text="Les touches sont des scan codes (position physique : 17 = Z en AZERTY, "
-                            "42 = Shift, 57 = Espace, 61 = F3, 46 = C).",
-                  foreground="#555").pack(anchor="w", pady=(10, 0))
-        self._load_config_vars()
-        return tab
+        def on_saved() -> None:
+            self._tree_sig = None  # durée de minage par défaut affichée dans la liste
+        self.settings = SettingsPanel(parent, self.cfg, on_saved)
+        return self.settings
 
     # ------------------------------------------------------------- threads
     def _hotkeys(self) -> None:
@@ -215,7 +201,7 @@ class MinageGUI:
                 self.app.inp.release_all()
                 self.tool_running = False
                 if name == "calibrate":
-                    self.root.after(0, self._load_config_vars)
+                    self.root.after(0, self.settings.load)
                 if name == "learnfont":
                     self.app.reset_hud()
 
@@ -630,41 +616,6 @@ class MinageGUI:
         win.bind("<Escape>", lambda e: win.destroy())
         win.grab_set()
         win.focus_set()
-
-    # -------------------------------------------------------------- config
-    def _load_config_vars(self) -> None:
-        for f in fields(Config):
-            self.cfg_vars[f.name].set(str(getattr(self.cfg, f.name)))
-
-    def on_save_config(self) -> None:
-        new = {}
-        for f in fields(Config):
-            raw = self.cfg_vars[f.name].get().strip()
-            kind = type(getattr(self.cfg, f.name))
-            try:
-                if kind is bool:
-                    low = raw.lower()
-                    if low not in ("true", "false", "1", "0", "oui", "non"):
-                        raise ValueError(raw)
-                    new[f.name] = low in ("true", "1", "oui")
-                elif kind is int:
-                    new[f.name] = int(raw, 0)  # accepte aussi 0x11
-                elif kind is float:
-                    new[f.name] = float(raw.replace(",", "."))
-                else:
-                    if kind is str and f.name.endswith("regex"):
-                        re.compile(raw)
-                    if f.name == "sprint_mode" and raw not in ("hold", "toggle", "off"):
-                        raise ValueError("sprint_mode : hold, toggle ou off")
-                    new[f.name] = raw
-            except (ValueError, re.error):
-                messagebox.showerror("Valeur invalide", f"{f.name} : « {raw} »")
-                return
-        for k, v in new.items():
-            setattr(self.cfg, k, v)  # pris en compte immédiatement par le contrôleur
-        self.cfg.save()
-        self._tree_sig = None
-        print("  Réglages enregistrés dans config.json")
 
     # --------------------------------------------------------------- close
     def on_close(self) -> None:

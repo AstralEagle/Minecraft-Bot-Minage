@@ -39,6 +39,9 @@ class Config:
     turn_gain: float = 0.8           # part de l'erreur corrigée à chaque image (sur place)
     walk_turn_gain: float = 0.35     # idem en marchant (plus doux)
     max_turn_step: float = 40.0      # degrés max par image (mouvement naturel)
+    # Vitesse de la caméra en % (100 = normal) : multiplie la part corrigée par
+    # image et le pas maximal. Plus haut = plus rapide mais risque de dépasser.
+    camera_speed: float = 100.0
     # Douceur de la caméra : 0 = brusque (une saccade par image), 1 = très doux.
     # Réduit la vitesse de rotation et étale chaque correction en petits
     # mouvements répartis entre deux images.

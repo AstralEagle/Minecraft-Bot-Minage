@@ -92,6 +92,26 @@ def game_has_focus(title_regex: str) -> bool:
     return re.search(title_regex, foreground_title()) is not None
 
 
+user32.MapVirtualKeyW.argtypes = (wintypes.UINT, wintypes.UINT)
+user32.MapVirtualKeyW.restype = wintypes.UINT
+user32.GetKeyNameTextW.argtypes = (wintypes.LONG, wintypes.LPWSTR, ctypes.c_int)
+user32.GetKeyNameTextW.restype = ctypes.c_int
+MAPVK_VK_TO_VSC = 0
+
+
+def scancode_from_vk(vk: int) -> int:
+    """Scan code (position physique) d'une touche virtuelle ; 0 si inconnu."""
+    return user32.MapVirtualKeyW(vk, MAPVK_VK_TO_VSC)
+
+
+def key_name(scancode: int) -> str:
+    """Nom de la touche dans la disposition actuelle (ex. 0x11 -> « Z » en AZERTY)."""
+    buf = ctypes.create_unicode_buffer(64)
+    if user32.GetKeyNameTextW(scancode << 16, buf, 64) > 0:
+        return buf.value
+    return f"scan code {scancode}"
+
+
 class Input:
     """Envoie les entrées et mémorise ce qui est enfoncé pour pouvoir tout relâcher."""
 

@@ -41,6 +41,7 @@ python -c "from minage import reader; print(reader.parse('/execute in minecraft:
 | `hotkeys.py` | Raccourcis globaux via `RegisterHotKey` + boucle `PeekMessage` |
 | `config.py` | Dataclass `Config`, surchargée par `config.json` (racine) |
 | `gui.py` | Interface tkinter : réutilise `App`, raccourcis dans un thread, `print` redirigé vers le journal |
+| `settings_ui.py` | Onglet Réglages : chaque champ de `Config` y est décrit (`P` : libellé, unité, bornes, aide) et rangé par thème dans `SECTIONS` — **tout nouveau paramètre doit y être ajouté** (assert au démarrage) |
 | `__main__.py` | CLI + `App` : worker pour les enregistrements, thread de lecture, `stop` Event |
 
 Raccourcis : F6 checkpoint marche, F7 checkpoint minage, F8 lecture/pause, F9 arrêt d'urgence,
