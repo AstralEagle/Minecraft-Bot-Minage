@@ -37,7 +37,7 @@ python -c "from minage import reader; print(reader.parse('/execute in minecraft:
 | `hud.py` | `Hud.read()` → `HudState` (x, y, z, yaw, pitch, bloc visé + type `block`) par regex sur les lignes lues ; `HudStream` = thread de lecture continue (~45 lectures/s), `wait_change()` |
 | `reader.py` | F3 + C (copie `/execute ... tp @s x y z yaw pitch`) : lent et écrit dans le chat, sert **uniquement** de vérité terrain pour `learnfont` |
 | `controller.py` | Temps réel sur `HudStream` : `turn_to`, `walk_to` (cap corrigé à chaque image, sneak à l'approche, saut), `mine` (clic maintenu jusqu'à changement du bloc visé, max `duration`) |
-| `paths.py` | `Checkpoint` / `MinePath`, JSON dans `paths/` |
+| `paths.py` | `Checkpoint` / `MinePath`, JSON dans `paths/`. Actions : `walk`, `mine`, `command` (sur place : chat via `key_chat`, texte tapé en Unicode par `Input.type_text`, `key_enter`, puis attente `duration` ou `command_wait`) |
 | `hotkeys.py` | Raccourcis globaux via `RegisterHotKey` + boucle `PeekMessage` |
 | `config.py` | Dataclass `Config`, surchargée par `config.json` (racine) |
 | `gui.py` | Interface tkinter : réutilise `App`, raccourcis dans un thread, `print` redirigé vers le journal |
@@ -57,6 +57,10 @@ F10 supprimer le dernier, F4 path suivant (hors lecture). **F12 est réservée p
   ne pas introduire de mouvements « à l'aveugle » basés sur des durées.
 - Contrôle temps réel : n'agir que sur une **nouvelle image** (`HudStream.wait_change`) et
   corriger une fraction de l'erreur (gains < 1) à cause de la latence d'1-2 images.
+- Caméra (`aim_step`) : vitesse persistante entre images (accélération limitée par
+  `camera_smooth`, vitesse max par `camera_speed`, freinage sans dépassement, latence d'1
+  image compensée). Minage : angles recalculés depuis la position réelle vers le bloc
+  `cp.target` (`aim_points`), puis coordonnées vérifiées sur F3 avant de cliquer.
 - Écran F3 de Lunar (26.2) : texte blanc, police pixel sans anti-aliasing ; à droite (aligné à
   droite) `XYZ`, `Block`, `Chunk`, `Facing`… ; à gauche `Targeted Block` puis le type
   (`minecraft:andesite`). Le soulignement de `Targeted Block` tombe dans la bande de la ligne

@@ -20,10 +20,14 @@ class Checkpoint:
     z: float
     yaw: float
     pitch: float
-    action: str = "walk"           # "walk" ou "mine"
-    duration: float | None = None  # durée max du minage (None = valeur de config)
+    action: str = "walk"           # "walk", "mine" ou "command"
+    # minage : durée max (None = mine_duration) ; commande : attente après (None = command_wait)
+    duration: float | None = None
     target: list[int] | None = None  # bloc visé à l'enregistrement (x, y, z)
     block: str | None = None         # type du bloc visé (ex. "andesite")
+    # Commande tapée dans le chat (action "command", ex. "/home mine"). La position
+    # d'une étape commande est celle de l'étape précédente : le joueur ne bouge pas.
+    command: str | None = None
 
 
 @dataclass

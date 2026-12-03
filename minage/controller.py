@@ -40,6 +40,71 @@ def _clamp(v: float, limit: float) -> float:
     return max(-limit, min(limit, v))
 
 
+# --- Géométrie de la visée ---------------------------------------------------
+Vec = tuple[float, float, float]
+
+BASE_TURN_SPEED = 300.0  # °/s : vitesse max de la caméra à camera_speed = 100 %
+
+
+def look_dir(yaw: float, pitch: float) -> Vec:
+    """Vecteur unitaire du regard (conventions Minecraft)."""
+    y, p = math.radians(yaw), math.radians(pitch)
+    return (-math.sin(y) * math.cos(p), -math.sin(p), math.cos(y) * math.cos(p))
+
+
+def look_angles(eye: Vec, point: Vec) -> tuple[float, float]:
+    """(yaw, pitch) pour regarder `point` depuis `eye`."""
+    dx, dy, dz = point[0] - eye[0], point[1] - eye[1], point[2] - eye[2]
+    return yaw_towards(dx, dz), -math.degrees(math.atan2(dy, math.hypot(dx, dz)))
+
+
+def ray_box(origin: Vec, d: Vec, lo: Vec, hi: Vec) -> float | None:
+    """Distance d'entrée du rayon dans la boîte [lo, hi] (méthode des dalles), ou None."""
+    t0, t1 = 0.0, math.inf
+    for o, v, a, b in zip(origin, d, lo, hi):
+        if abs(v) < 1e-12:
+            if not a <= o <= b:
+                return None
+            continue
+        ta, tb = sorted(((a - o) / v, (b - o) / v))
+        t0, t1 = max(t0, ta), min(t1, tb)
+        if t0 > t1:
+            return None
+    return t0
+
+
+def _lerp(a: Vec, b: Vec, k: float) -> Vec:
+    return tuple(x + (y - x) * k for x, y in zip(a, b))  # type: ignore[return-value]
+
+
+def aim_points(cp: Checkpoint, eye_height: float) -> list[Vec]:
+    """Points du bloc enregistré à viser, du plus sûr au moins sûr.
+
+    On retrouve le point exact visé à l'enregistrement (rayon depuis la position
+    et l'orientation du checkpoint jusqu'au bloc), puis on le rapproche du centre
+    du bloc : viser à l'intérieur tolère un léger décalage du joueur sans
+    tomber sur le bloc voisin. Viennent ensuite le centre de la face visée et le
+    centre du bloc.
+    """
+    bx, by, bz = cp.target
+    lo, hi = (bx, by, bz), (bx + 1, by + 1, bz + 1)
+    center = (bx + 0.5, by + 0.5, bz + 0.5)
+    eye0 = (cp.x, cp.y + eye_height, cp.z)
+    d = look_dir(cp.yaw, cp.pitch)
+    t = ray_box(eye0, d, lo, hi)
+    points: list[Vec] = []
+    if t is not None:
+        hit = tuple(e + t * v for e, v in zip(eye0, d))
+        points.append(_lerp(hit, center, 0.5))
+        # centre de la face touchée (axe où le point est sur une paroi)
+        axis = min(range(3), key=lambda k: min(abs(hit[k] - lo[k]), abs(hit[k] - hi[k])))
+        face = list(center)
+        face[axis] = hit[axis]
+        points.append(_lerp(tuple(face), center, 0.3))
+    points.append(center)
+    return points
+
+
 def _wildcard(name: str) -> re.Pattern:
     # '?' = lettre non apprise, ou 2 lettres collées lues comme un seul glyphe.
     return re.compile("".join(".{1,2}" if c == "?" else re.escape(c) for c in name))
@@ -53,8 +118,13 @@ def block_matches(expected: str, seen: str) -> bool:
 
 
 def needs_precise(cp: Checkpoint, next_cp: Checkpoint | None) -> bool:
-    """Arrêt précis s'il faut miner ici ou juste après, ou en fin de path."""
-    return cp.action == "mine" or next_cp is None or next_cp.action == "mine"
+    """Arrêt précis s'il faut miner ici ou juste après, ou en fin de path.
+
+    Une étape commande compte aussi comme un arrêt (le bot s'immobilise pour
+    taper) : elle borne les trajets utilisés pour décider du sprint.
+    """
+    return (cp.action in ("mine", "command") or next_cp is None
+            or next_cp.action == "mine")
 
 
 def _flat_dist(a: Checkpoint, b: Checkpoint) -> float:
@@ -137,6 +207,8 @@ class Controller:
         self.stop = stop
         self.hud = hud
         self._sprint_on = False  # état du sprint tel que le bot l'a réglé
+        self._vel = (0.0, 0.0)   # vitesse actuelle de la caméra (°/s yaw, pitch)
+        self._aim_t = 0.0        # instant du dernier aim_step
 
     # --- utilitaires -------------------------------------------------------
     def sleep(self, seconds: float) -> None:
@@ -162,18 +234,52 @@ class Controller:
             raise Stopped
         return s
 
+    def max_turn_speed(self) -> float:
+        return BASE_TURN_SPEED * max(0.1, self.cfg.camera_speed / 100.0)
+
     def aim_step(self, s: HudState, yaw: float, pitch: float | None, gain: float) -> float:
-        """Corrige une fraction de l'erreur d'orientation ; renvoie l'erreur max (°)."""
+        """Rapproche la vue de (yaw, pitch) ; renvoie l'erreur max (°).
+
+        La caméra a une vitesse (°/s) qui persiste d'une image à l'autre :
+        elle accélère progressivement (douceur), est limitée en vitesse
+        (camera_speed) et freine avant la cible. Les changements de direction
+        (après un minage, nouveau checkpoint) sont donc fluides, sans saccade.
+        """
         cfg = self.cfg
         dy = wrap(yaw - s.yaw)
         dp = 0.0 if pitch is None else max(-90.0, min(90.0, pitch)) - s.pitch
+        now = time.monotonic()
+        dt = now - self._aim_t
+        self._aim_t = now
+        if dt > 0.15:  # nouveau mouvement (après une pause) : on repart de l'arrêt
+            self._vel, dt = (0.0, 0.0), 0.022
+        dt = max(dt, 0.005)
+        # L'écran F3 a ~1 image de retard : le dernier mouvement envoyé n'y est pas
+        # encore visible. On le retire de l'erreur pour ne pas dépasser la cible.
+        vx, vy = self._vel
+        ey, ep = dy - vx * dt, dp - vy * dt
+        err = math.hypot(ey, ep)
+        if err < 1e-3:
+            self._vel = (0.0, 0.0)
+            return max(abs(dy), abs(dp))
+
         smooth = max(0.0, min(1.0, cfg.camera_smooth))
-        speed = max(0.1, cfg.camera_speed / 100.0)
-        gain *= 1.0 - 0.6 * smooth          # rotation plus lente quand c'est doux
-        gain = min(0.95, gain * speed)      # gain < 1 : la latence ferait osciller
-        step = cfg.max_turn_step * (1.0 - 0.7 * smooth) * speed
-        mx = _clamp(dy * gain, step) / cfg.deg_per_count_yaw
-        my = _clamp(dp * gain, step) / cfg.deg_per_count_pitch
+        vmax = self.max_turn_speed()
+        accel = vmax / (0.03 + 0.5 * smooth)  # 0 % : vmax en 30 ms, 100 % : en 530 ms
+        # Vitesse voulue : fraction de l'erreur par image (gain < 1 : latence),
+        # plafonnée, et assez basse pour pouvoir freiner avant la cible.
+        want = min(gain * err / dt, vmax, math.sqrt(2.0 * accel * err))
+        wx, wy = ey / err * want, ep / err * want
+        ddx, ddy = wx - vx, wy - vy
+        dv, lim = math.hypot(ddx, ddy), accel * dt
+        if dv > lim:  # accélération limitée : virages et démarrages progressifs
+            wx, wy = vx + ddx * lim / dv, vy + ddy * lim / dv
+        v = math.hypot(wx, wy)
+        if v > want:  # freinage libre : jamais plus vite que voulu (pas de dépassement)
+            wx, wy = wx * want / v, wy * want / v
+        self._vel = (wx, wy)
+        mx = _clamp(wx * dt, cfg.max_turn_step) / cfg.deg_per_count_yaw
+        my = _clamp(wy * dt, cfg.max_turn_step) / cfg.deg_per_count_pitch
         self._smooth_move(mx, my, smooth)
         return max(abs(dy), abs(dp))
 
@@ -205,7 +311,7 @@ class Controller:
     # --- actions -----------------------------------------------------------
     def turn_to(self, yaw: float, pitch: float | None = None) -> HudState:
         s = self.state()
-        deadline = time.monotonic() + 4.0
+        deadline = time.monotonic() + 4.0 + 360.0 / self.max_turn_speed()
         while True:
             dy = abs(wrap(yaw - s.yaw))
             dp = 0.0 if pitch is None else abs(pitch - s.pitch)
@@ -309,8 +415,14 @@ class Controller:
                 climb = (cfg.climb_jump_distance > 0 and cp.y - s.y > 0.5
                          and dist < cfg.climb_jump_distance)
                 stuck = cfg.stuck_jump_after > 0 and now - last_progress > cfg.stuck_jump_after
+                # Sprint-jump : en plein sprint, cap bien aligné et arrêt précis
+                # encore loin (un saut parcourt ~4 blocs : on ne doit pas atterrir
+                # dans la zone d'approche fine).
+                sprint_jump = (cfg.sprint_jump and self._sprint_on
+                               and err < cfg.sprint_max_yaw_error
+                               and dist + after > cfg.sprint_jump_min_distance)
                 if moving and (motion.should_jump(now)
-                               or ((climb or stuck) and motion.can_jump(now))):
+                               or ((climb or stuck or sprint_jump) and motion.can_jump(now))):
                     self._jump(motion, now)
 
                 s = self.state(s)
@@ -386,11 +498,56 @@ class Controller:
             s = self.state(s)
         return None
 
+    def _settle(self, s: HudState, yaw: float, pitch: float) -> HudState:
+        """Laisse la caméra s'immobiliser sur (yaw, pitch) (quelques images au plus)."""
+        for _ in range(12):
+            if math.hypot(*self._vel) < 5.0:
+                break
+            self.aim_step(s, yaw, pitch, self.cfg.turn_gain)
+            s = self.state(s)
+        return s
+
+    def aim_at_target(self, cp: Checkpoint) -> tuple[HudState, tuple[float, float], bool]:
+        """Vise le bloc enregistré depuis la position ACTUELLE du joueur.
+
+        Les angles sont recalculés (position des yeux -> point du bloc) au lieu
+        de reprendre l'orientation enregistrée, puis on vérifie sur l'écran F3
+        que « Targeted Block » donne bien les coordonnées enregistrées. Sinon,
+        on essaie les points suivants (aim_points), puis l'orientation enregistrée.
+        Renvoie (état, angles retenus, bon bloc confirmé ?).
+        """
+        if not cp.target:  # ancien enregistrement : impossible de vérifier
+            aim = (cp.yaw, cp.pitch)
+            return self._settle(self.turn_to(*aim), *aim), aim, True
+        want = tuple(cp.target)
+        s = self.state()
+        eye = (s.x, s.y + self.cfg.eye_height, s.z)
+        candidates = [look_angles(eye, p) for p in aim_points(cp, self.cfg.eye_height)]
+        candidates.append((cp.yaw, cp.pitch))
+        tried: list[tuple[float, float]] = []
+        for yaw, pitch in candidates:
+            if any(abs(wrap(yaw - a)) < 0.3 and abs(pitch - b) < 0.3 for a, b in tried):
+                continue  # quasiment le même angle qu'un essai précédent
+            tried.append((yaw, pitch))
+            s = self._settle(self.turn_to(yaw, pitch), yaw, pitch)
+            if s.target == want:
+                return s, (yaw, pitch), True
+            seen = "rien" if s.target is None else "{}, {}, {}".format(*s.target)
+            print(f"  (visée {len(tried)} : bloc {seen} au lieu de {', '.join(map(str, want))})")
+        aim = tried[0]
+        return self._settle(self.turn_to(*aim), *aim), aim, False
+
     def mine(self, cp: Checkpoint) -> None:
-        s = self.turn_to(cp.yaw, cp.pitch)
+        s, aim, exact = self.aim_at_target(cp)
         if s.target is None:
             print("  (rien à miner ici : aucun bloc visé)")
             return
+        if not exact:
+            if self.cfg.strict_target:
+                print(f"  ✘ Impossible de viser le bloc enregistré {tuple(cp.target)} "
+                      "(déjà miné ou caché ?), étape suivante.")
+                return
+            print(f"  (bloc visé {s.target} ≠ enregistré {tuple(cp.target)} : on mine quand même)")
         checked = self.check_block(cp, s)
         if checked is None:
             print(f"  ✘ Mauvais bloc : « {s.block or 'rien'} » au lieu de « {cp.block} », "
@@ -398,9 +555,6 @@ class Controller:
             return
         s = checked
         start_target = s.target
-        if cp.target is not None and list(start_target) != list(cp.target):
-            print(f"  (bloc visé {start_target} ≠ enregistré {tuple(cp.target)}, "
-                  f"même type : on mine)")
 
         max_duration = cp.duration if cp.duration is not None else self.cfg.mine_duration
         end = time.monotonic() + max_duration
@@ -410,7 +564,7 @@ class Controller:
                 s = self.state(s)
                 if s.target != start_target:
                     return  # bloc cassé
-                self.aim_step(s, cp.yaw, cp.pitch, self.cfg.walk_turn_gain)
+                self.aim_step(s, *aim, self.cfg.walk_turn_gain)
             print("  (durée max de minage atteinte)")
         finally:
             self.inp.set_left(False)
@@ -423,7 +577,33 @@ class Controller:
         checkpoint est un minage, ou l'étape suivante en est un (ex. checkpoint
         de marche enregistré juste avant un minage). Sinon, simple passage.
         """
+        if cp.action == "command":  # sur place : pas de déplacement
+            self.run_command(cp)
+            return
         precise = route.precise if route else needs_precise(cp, next_cp)
         self.walk_to(cp, precise=precise, route=route)
         if cp.action == "mine":
             self.mine(cp)
+
+    def run_command(self, cp: Checkpoint) -> None:
+        """Étape commande : s'arrêter, ouvrir le chat, taper la commande, valider, attendre."""
+        cfg = self.cfg
+        self._release_moves()  # le checkpoint précédent a pu laisser « avancer » enfoncé
+        self.inp.set_left(False)
+        text = (cp.command or "").strip()
+        if not text:
+            print("  (commande vide, étape ignorée)")
+            return
+        if not text.startswith("/"):
+            text = "/" + text
+        self.wait_focus()
+        self.inp.tap(cfg.key_chat, 0.05)
+        self.sleep(cfg.command_open_delay)
+        self.wait_focus()  # ne jamais taper dans une autre fenêtre
+        self.inp.type_text(text)
+        self.sleep(0.05)
+        self.wait_focus()
+        self.inp.tap(cfg.key_enter, 0.05)
+        wait = cp.duration if cp.duration is not None else cfg.command_wait
+        print(f"  ⌨ {text}  (attente {wait:g} s)")
+        self.sleep(wait)

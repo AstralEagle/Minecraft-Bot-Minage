@@ -44,15 +44,22 @@ SPRINT_CHOICES = (("hold", "Maintenir (touche gardée enfoncée)"),
 
 # --- Paramètres --------------------------------------------------------------
 CAMERA_SPEED = P("camera_speed", "Vitesse de la caméra",
-                 "Vitesse à laquelle le bot tourne la vue. 100 % = normal. Plus haut : plus "
-                 "rapide, mais la vue risque de dépasser la cible et d'osciller. Plus bas : "
-                 "plus lent et plus calme.",
+                 "Vitesse maximale de rotation de la vue (100 % ≈ 300° par seconde, soit un "
+                 "demi-tour en un peu plus d'une demi-seconde). Plus haut : plus rapide. "
+                 "Plus bas : plus lent et plus naturel.",
                  "slider", lo=25, hi=300, step=5, fmt=lambda v: f"{v:.0f} %")
 CAMERA_SMOOTH = P("camera_smooth", "Douceur des mouvements",
-                  "0 % : la vue saute d'un coup à chaque correction (aspect robotique). "
-                  "100 % : chaque mouvement est étalé en petits pas, plus naturel "
-                  "(ralentit aussi un peu la rotation).",
+                  "Accélération et freinage de la vue, y compris entre deux checkpoints "
+                  "(après un minage, à chaque changement de direction). 0 % : démarre et "
+                  "s'arrête net. 100 % : accélère et freine très progressivement, comme un "
+                  "joueur.",
                   "slider", lo=0, hi=1, step=0.05, fmt=_pct)
+STRICT_TARGET = P("strict_target", "Miner uniquement le bloc exact enregistré",
+                  "Le bot vise le bloc enregistré en recalculant l'angle depuis sa position "
+                  "réelle, puis vérifie ses coordonnées sur l'écran F3. S'il n'arrive pas à "
+                  "viser ce bloc précis (déjà miné, caché…), il passe à l'étape suivante. "
+                  "Désactivé : il mine quand même le bloc visé s'il est du bon type.",
+                  "bool")
 MINE_DURATION = P("mine_duration", "Temps de minage max",
                   "Durée maximale pendant laquelle le bot garde le clic enfoncé sur un bloc. "
                   "Il s'arrête dès que le bloc est cassé : cette limite sert seulement à ne pas "
@@ -68,16 +75,28 @@ SPRINT_MODE = P("sprint_mode", "Mode de sprint",
                 "Doit correspondre au réglage « Sprint » de Minecraft / Lunar Client. "
                 "En mode « Basculer », le sprint doit être désactivé quand tu lances la lecture.",
                 "choice", choices=SPRINT_CHOICES)
+SPRINT_JUMP = P("sprint_jump", "Sauter en sprintant (plus rapide)",
+                "Pendant un sprint, le bot saute dès qu'il touche le sol, comme un joueur qui "
+                "« sprint-jump » : environ 30 % plus rapide. Il ne saute que s'il regarde bien "
+                "vers la cible et que le prochain arrêt est assez loin (voir « Sauter jusqu'à »).",
+                "bool")
 CHECK_BLOCK = P("check_block", "Vérifier le type de bloc avant de miner",
                 "Avant de miner, le bot vérifie que le bloc visé est du même type que lors de "
                 "l'enregistrement (ex. andésite). Sinon, il ne mine pas et passe à l'étape "
                 "suivante.", "bool")
+COMMAND_WAIT = P("command_wait", "Attente après une commande",
+                 "Après avoir envoyé une commande dans le chat (étape « commande »), le bot "
+                 "attend ce temps avant de passer à l'étape suivante (téléportation, menu…). "
+                 "Une étape peut avoir sa propre attente (colonne « Durée » de l'onglet "
+                 "Checkpoints).",
+                 unit="secondes", lo=0, hi=120, step=0.5)
 
 SECTIONS: list[tuple[str, str, list[P]]] = [
     ("Principaux",
      "Les réglages les plus utiles. Tous les autres sont rangés par thème dans les onglets "
      "suivants. Les changements s'appliquent dès l'enregistrement, même pendant la lecture.",
-     [CAMERA_SPEED, CAMERA_SMOOTH, MINE_DURATION, SPRINT_STOP, SPRINT_MODE, CHECK_BLOCK]),
+     [CAMERA_SPEED, CAMERA_SMOOTH, MINE_DURATION, SPRINT_STOP, SPRINT_MODE, SPRINT_JUMP,
+      STRICT_TARGET, CHECK_BLOCK, COMMAND_WAIT]),
 
     ("Caméra",
      "Comment le bot oriente la vue.",
@@ -131,11 +150,30 @@ SECTIONS: list[tuple[str, str, list[P]]] = [
       P("sprint_max_yaw_error", "Angle max pour courir",
         "Le bot ne sprinte que s'il regarde à peu près vers la cible (écart inférieur à "
         "cet angle).",
-        unit="degrés", lo=5, hi=90, step=1)]),
+        unit="degrés", lo=5, hi=90, step=1),
+      SPRINT_JUMP,
+      P("sprint_jump_min_distance", "Sauter jusqu'à",
+        "Le bot arrête de sauter quand il reste moins de cette distance avant le prochain "
+        "arrêt (un saut en sprint parcourt environ 4 blocs). Plus petit : plus rapide, mais "
+        "il risque d'arriver trop vite et de dépasser le checkpoint.",
+        unit="blocs", lo=2, hi=30, step=0.5)]),
 
     ("Minage",
      "Le bot maintient le clic gauche jusqu'à ce que le bloc visé change (= cassé).",
-     [MINE_DURATION, CHECK_BLOCK]),
+     [MINE_DURATION, STRICT_TARGET, CHECK_BLOCK,
+      P("eye_height", "Hauteur des yeux",
+        "Sert à calculer l'angle vers le bloc depuis la position réelle du joueur. 1,62 "
+        "debout (valeur normale) ; 1,27 si tu enregistres tes checkpoints accroupi.",
+        unit="blocs", lo=1.0, hi=2.0, step=0.01)]),
+
+    ("Commandes",
+     "Étape « commande » (bouton « Ajouter commande… » de l'onglet Checkpoints) : le bot "
+     "s'arrête, ouvre le chat, tape la commande, appuie sur Entrée, puis attend.",
+     [COMMAND_WAIT,
+      P("command_open_delay", "Délai d'ouverture du chat",
+        "Temps laissé au chat pour s'ouvrir avant de taper la commande. À augmenter si le "
+        "début de la commande est parfois perdu.",
+        unit="secondes", lo=0.05, hi=2, step=0.05)]),
 
     ("Sauts et blocages",
      "Ce que fait le bot quand il n'avance plus.",
@@ -163,6 +201,9 @@ SECTIONS: list[tuple[str, str, list[P]]] = [
       P("key_debug", "Écran de debug", "Normalement F3.", "key"),
       P("key_copy_pos", "Copier la position (avec l'écran de debug)",
         "Normalement C (F3 + C). Utilisé seulement par « Apprendre police ».", "key"),
+      P("key_chat", "Ouvrir le chat", "Normalement T. Utilisé par les étapes « commande ».",
+        "key"),
+      P("key_enter", "Envoyer le message", "Normalement Entrée.", "key"),
       P("window_title_regex", "Titre de la fenêtre du jeu",
         "Le bot n'envoie aucune touche si la fenêtre au premier plan n'a pas ce titre "
         "(expression régulière). Par défaut : Lunar Client ou Minecraft.", "text")]),
@@ -178,7 +219,8 @@ SECTIONS: list[tuple[str, str, list[P]]] = [
         "Idem pendant la marche (plus doux pour garder une trajectoire stable).",
         lo=0.05, hi=0.95, step=0.05),
       P("max_turn_step", "Rotation max par image",
-        "Limite la rotation à chaque image pour garder un mouvement naturel.",
+        "Garde-fou : rotation maximale envoyée en une seule image, quelle que soit la "
+        "vitesse de la caméra.",
         unit="degrés", lo=1, hi=180, step=1),
       P("fine_distance", "Début de l'approche fine",
         "Sous cette distance d'un arrêt précis, le bot lâche tout pour freiner puis avance "

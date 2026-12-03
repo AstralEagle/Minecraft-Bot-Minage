@@ -27,6 +27,15 @@ POLL_MS = 150
 DRAG_ICON = "≡"  # poignée de glisser-déposer (colonne #)
 MAX_LOG_LINES = 1000
 INVALID_NAME = re.compile(r'[\\/:*?"<>|]')
+ACTION_LABELS = {"walk": "marche", "mine": "⛏ minage", "command": "⌨ commande"}
+# Libellés de la fenêtre de modification <-> valeurs enregistrées
+ACTION_NAMES = {"marche": "walk", "minage": "mine", "commande": "command"}
+
+
+def _slash(text: str) -> str:
+    """Commande nettoyée, toujours préfixée par « / »."""
+    text = text.strip()
+    return text if text.startswith("/") else "/" + text
 
 
 class _QueueWriter:
@@ -127,13 +136,15 @@ class MinageGUI:
         body = ttk.Frame(tab)
         body.pack(fill="both", expand=True)
         cols = ("n", "action", "x", "y", "z", "yaw", "pitch", "duree", "bloc")
-        heads = ("#", "Action", "X", "Y", "Z", "Yaw", "Pitch", "Durée max (s)", "Bloc à miner")
+        heads = ("#", "Action", "X", "Y", "Z", "Yaw", "Pitch", "Durée (s)",
+                 "Bloc à miner / commande")
         widths = (55, 80, 75, 65, 75, 65, 60, 85, 220)
         self.tree = ttk.Treeview(body, columns=cols, show="headings", selectmode="browse")
         for c, h, w in zip(cols, heads, widths):
             self.tree.heading(c, text=h)
             self.tree.column(c, width=w, anchor="center")
         self.tree.tag_configure("mine", background="#fff1d6")
+        self.tree.tag_configure("command", background="#e3f2fd")
         self.tree.tag_configure("current", background="#c8e6c9")
         sb = ttk.Scrollbar(body, orient="vertical", command=self.tree.yview)
         self.tree.configure(yscrollcommand=sb.set)
@@ -154,7 +165,8 @@ class MinageGUI:
                            ("Monter ↑", lambda: self.on_move(-1)),
                            ("Descendre ↓", lambda: self.on_move(1)),
                            ("Marche ⇄ Minage", self.on_toggle_action),
-                           ("Durée de minage…", self.on_duration),
+                           ("Durée…", self.on_duration),
+                           ("Ajouter commande…", self.on_add_command),
                            ("Supprimer", self.on_delete_cp)):
             b = ttk.Button(side, text=label, width=18, command=cmd)
             b.pack(fill="x", pady=2)
@@ -259,16 +271,21 @@ class MinageGUI:
         self._tree_sig = sig
         sel = self._selected()
         self.tree.delete(*self.tree.get_children())
-        for i, (x, y, z, yaw, pitch, action, duration, target, block) in enumerate(cps):
-            tags = ["mine"] if action == "mine" else []
+        for i, (x, y, z, yaw, pitch, action, duration, target, block, command) in enumerate(cps):
+            tags = [action] if action in ("mine", "command") else []
             if i == current:
                 tags = ["current"]
-            dur = "" if action != "mine" else (f"{duration:g}" if duration is not None
-                                               else f"({self.cfg.mine_duration:g})")
+            default = {"mine": self.cfg.mine_duration, "command": self.cfg.command_wait}.get(action)
+            dur = "" if default is None else (f"{duration:g}" if duration is not None
+                                              else f"({default:g})")
+            if action == "command":  # sur place : pas de coordonnées propres
+                coords = ("", "", "", "", "")
+                detail = command or "? (vide)"
+            else:
+                coords = (f"{x:.2f}", f"{y:.2f}", f"{z:.2f}", f"{wrap(yaw):.1f}", f"{pitch:.1f}")
+                detail = self._block_label(action, target, block)
             self.tree.insert("", "end", iid=str(i), tags=tags, values=(
-                f"{DRAG_ICON}  {i + 1}", "⛏ minage" if action == "mine" else "marche",
-                f"{x:.2f}", f"{y:.2f}", f"{z:.2f}", f"{wrap(yaw):.1f}", f"{pitch:.1f}", dur,
-                self._block_label(action, target, block)))
+                f"{DRAG_ICON}  {i + 1}", ACTION_LABELS.get(action, action), *coords, dur, detail))
         if grew and cps:
             self.tree.see(str(len(cps) - 1))
         elif sel is not None and sel < len(cps):
@@ -404,7 +421,8 @@ class MinageGUI:
 
     def on_toggle_action(self) -> None:
         def fn(cps, i):
-            cps[i].action = "walk" if cps[i].action == "mine" else "mine"
+            if cps[i].action != "command":  # une commande reste une commande
+                cps[i].action = "walk" if cps[i].action == "mine" else "mine"
             return i
         self._edit(fn)
 
@@ -412,25 +430,64 @@ class MinageGUI:
         i = self._selected()
         if i is None or self.app.playing:
             return
-        val = simpledialog.askstring(
-            "Durée de minage",
-            f"Durée max du minage en secondes pour le checkpoint #{i + 1}\n"
-            f"(le minage s'arrête dès que le bloc est cassé)\n"
-            f"(vide = valeur par défaut, {self.cfg.mine_duration:g} s) :", parent=self.root)
+        with self.app.lock:
+            cps = self.app.path.checkpoints
+            is_command = i < len(cps) and cps[i].action == "command"
+        if is_command:
+            title, msg = "Attente après la commande", (
+                f"Attente en secondes après la commande de l'étape #{i + 1}\n"
+                f"(vide = valeur par défaut, {self.cfg.command_wait:g} s) :")
+        else:
+            title, msg = "Durée de minage", (
+                f"Durée max du minage en secondes pour le checkpoint #{i + 1}\n"
+                f"(le minage s'arrête dès que le bloc est cassé)\n"
+                f"(vide = valeur par défaut, {self.cfg.mine_duration:g} s) :")
+        val = simpledialog.askstring(title, msg, parent=self.root)
         if val is None:
             return
         try:
             dur = float(val.replace(",", ".")) if val.strip() else None
+            if dur is not None and dur < 0:
+                raise ValueError
         except ValueError:
-            messagebox.showerror("Durée invalide", "Entre un nombre, par exemple 2.5")
+            messagebox.showerror("Durée invalide", "Entre un nombre positif, par exemple 2.5")
             return
 
         def fn(cps, i):
             cps[i].duration = dur
-            if dur is not None:
+            if dur is not None and cps[i].action == "walk":
                 cps[i].action = "mine"
             return i
         self._edit(fn)
+
+    def on_add_command(self) -> None:
+        """Insère une étape commande après le checkpoint sélectionné (ou à la fin)."""
+        if self.app.playing:
+            return
+        text = simpledialog.askstring(
+            "Ajouter une commande",
+            "Commande à lancer dans le chat (ex. /home mine) :\n"
+            f"le bot attend ensuite {self.cfg.command_wait:g} s "
+            "(Réglages › Commandes, ou « Durée… » pour cette étape).", parent=self.root)
+        if not text or not text.strip():
+            return
+        text = _slash(text)
+        sel = self._selected()
+        with self.app.lock:
+            cps = self.app.path.checkpoints
+            i = len(cps) if sel is None or sel >= len(cps) else sel + 1
+            # Position de l'étape précédente : le joueur ne bouge pas pour taper.
+            ref = cps[i - 1] if i > 0 else (cps[0] if cps else Checkpoint(0, 0, 0, 0, 0))
+            cps.insert(i, Checkpoint(ref.x, ref.y, ref.z, ref.yaw, ref.pitch,
+                                     action="command", command=text))
+            self.app.path.save()
+            if i < self.app.index:
+                self.app.index += 1  # en pause : reprendre au même checkpoint
+        print(f"  + Étape #{i + 1} [commande] {text}")
+        self._tree_sig = None
+        self._refresh_tree()
+        self.tree.selection_set(str(i))
+        self.tree.see(str(i))
 
     def on_delete_cp(self) -> None:
         def fn(cps, i):
@@ -542,15 +599,18 @@ class MinageGUI:
         v_yaw = row(3, "Yaw", self._num(wrap(orig.yaw)), "0 = sud, 90 = ouest, ±180 = nord")
         v_pitch = row(4, "Pitch", self._num(orig.pitch), "-90 (haut) … 90 (bas)")
         ttk.Label(frm, text="Action").grid(row=5, column=0, sticky="w", padx=(0, 8), pady=3)
-        v_action = tk.StringVar(value="minage" if orig.action == "mine" else "marche")
-        ttk.Combobox(frm, textvariable=v_action, values=("marche", "minage"), state="readonly",
+        names = {v: k for k, v in ACTION_NAMES.items()}
+        v_action = tk.StringVar(value=names.get(orig.action, "marche"))
+        ttk.Combobox(frm, textvariable=v_action, values=tuple(ACTION_NAMES), state="readonly",
                      width=21).grid(row=5, column=1, sticky="w", pady=3)
-        v_dur = row(6, "Durée max (s)", "" if orig.duration is None else self._num(orig.duration),
-                    f"vide = défaut ({self.cfg.mine_duration:g} s)")
+        v_dur = row(6, "Durée (s)", "" if orig.duration is None else self._num(orig.duration),
+                    f"vide = défaut (minage max {self.cfg.mine_duration:g} s, "
+                    f"attente commande {self.cfg.command_wait:g} s)")
         v_target = row(7, "Bloc visé (x, y, z)",
                        "" if not orig.target else ", ".join(str(c) for c in orig.target),
                        "vide = non enregistré")
         v_block = row(8, "Type de bloc", orig.block or "", "ex. andesite")
+        v_cmd = row(9, "Commande", orig.command or "", "action « commande », ex. /home mine")
 
         def parse_float(var: tk.StringVar, name: str, optional: bool = False) -> float | None:
             raw = var.get().strip().replace(",", ".")
@@ -570,9 +630,14 @@ class MinageGUI:
                 pitch = parse_float(v_pitch, "Pitch")
                 if not -90 <= pitch <= 90:
                     raise ValueError("Pitch : doit être entre -90 et 90")
+                action = ACTION_NAMES[v_action.get()]
                 dur = parse_float(v_dur, "Durée", optional=True)
-                if dur is not None and dur <= 0:
+                if dur is not None and (dur < 0 or (dur == 0 and action != "command")):
                     raise ValueError("Durée : doit être positive (ou vide)")
+                command = v_cmd.get().strip()
+                if action == "command" and not command:
+                    raise ValueError("Commande : obligatoire pour une étape « commande »")
+                command = _slash(command) if command else None
                 raw_t = v_target.get().strip()
                 target = None
                 if raw_t:
@@ -583,10 +648,8 @@ class MinageGUI:
             except ValueError as e:
                 messagebox.showerror("Valeur invalide", str(e), parent=win)
                 return
-            new = Checkpoint(x, y, z, yaw, pitch,
-                             action="mine" if v_action.get() == "minage" else "walk",
-                             duration=dur, target=target,
-                             block=v_block.get().strip() or None)
+            new = Checkpoint(x, y, z, yaw, pitch, action=action, duration=dur, target=target,
+                             block=v_block.get().strip() or None, command=command)
             if self.app.playing:
                 messagebox.showerror("Lecture en cours", "Mets la lecture en pause avant de modifier.",
                                      parent=win)
@@ -609,7 +672,7 @@ class MinageGUI:
             self.tree.selection_set(str(i))
 
         btns = ttk.Frame(frm)
-        btns.grid(row=9, column=0, columnspan=3, sticky="e", pady=(10, 0))
+        btns.grid(row=10, column=0, columnspan=3, sticky="e", pady=(10, 0))
         ttk.Button(btns, text="OK", command=on_ok).pack(side="left", padx=4)
         ttk.Button(btns, text="Annuler", command=win.destroy).pack(side="left")
         win.bind("<Return>", lambda e: on_ok())

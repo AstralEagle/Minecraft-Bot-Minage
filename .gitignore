@@ -6,6 +6,9 @@ __pycache__/
 font.json
 config.json
 
+# Paths enregistrés (checkpoints propres à chaque monde)
+paths/
+
 # Captures d'écran et fichiers temporaires
 captures/
 *.tmp

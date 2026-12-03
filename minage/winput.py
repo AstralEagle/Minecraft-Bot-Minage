@@ -21,6 +21,7 @@ INPUT_KEYBOARD = 1
 
 KEYEVENTF_EXTENDEDKEY = 0x0001
 KEYEVENTF_KEYUP = 0x0002
+KEYEVENTF_UNICODE = 0x0004
 KEYEVENTF_SCANCODE = 0x0008
 
 MOUSEEVENTF_MOVE = 0x0001
@@ -157,6 +158,22 @@ class Input:
         self.key_down(scancode)
         time.sleep(hold)
         self.key_up(scancode)
+
+    def type_text(self, text: str, delay: float = 0.01) -> None:
+        """Tape un texte (caractères Unicode, indépendant de la disposition clavier).
+
+        Chaque caractère est envoyé appui + relâchement dans le même SendInput :
+        rien ne peut rester enfoncé.
+        """
+        raw = text.encode("utf-16-le")
+        for i in range(0, len(raw), 2):
+            code = int.from_bytes(raw[i:i + 2], "little")
+            down, up = INPUT(type=INPUT_KEYBOARD), INPUT(type=INPUT_KEYBOARD)
+            down.ki = KEYBDINPUT(0, code, KEYEVENTF_UNICODE, 0, 0)
+            up.ki = KEYBDINPUT(0, code, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP, 0, 0)
+            with self._lock:
+                _send(down, up)
+            time.sleep(delay)
 
     # --- souris ------------------------------------------------------------
     def mouse_move(self, dx: float, dy: float) -> None:
