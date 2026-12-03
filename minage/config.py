@@ -24,6 +24,8 @@ class Config:
     key_sprint: int = 0x1D   # Ctrl gauche
     key_debug: int = 0x3D    # F3
     key_copy_pos: int = 0x2E  # C  (F3 + C : utilisé seulement par learnfont)
+    key_chat: int = 0x14     # T : ouvrir le chat (étapes « commande »)
+    key_enter: int = 0x1C    # Entrée : envoyer la commande
 
     # Souris : degrés de rotation par "count" de souris (mesuré par `calibrate`).
     # Valeur par défaut = sensibilité 100 % dans Minecraft.
@@ -39,6 +41,9 @@ class Config:
     turn_gain: float = 0.8           # part de l'erreur corrigée à chaque image (sur place)
     walk_turn_gain: float = 0.35     # idem en marchant (plus doux)
     max_turn_step: float = 40.0      # degrés max par image (mouvement naturel)
+    # Vitesse de la caméra en % (100 = normal) : multiplie la part corrigée par
+    # image et le pas maximal. Plus haut = plus rapide mais risque de dépasser.
+    camera_speed: float = 100.0
     # Douceur de la caméra : 0 = brusque (une saccade par image), 1 = très doux.
     # Réduit la vitesse de rotation et étale chaque correction en petits
     # mouvements répartis entre deux images.
@@ -60,6 +65,9 @@ class Config:
                                      # précis (en général 2 minages) dépasse cette distance
     sprint_stop_distance: float = 2.5  # blocs avant l'arrêt précis où l'on arrête de sprinter
     sprint_max_yaw_error: float = 20.0  # degrés : cap à respecter pour sprinter
+    # Sauts en sprint (« sprint-jump ») : plus rapide que le sprint seul
+    sprint_jump: bool = False
+    sprint_jump_min_distance: float = 6.0  # blocs restants avant l'arrêt précis pour sauter
 
     # Approche fine (fin de trajet) : freinage puis petites impulsions sans tourner
     fine_distance: float = 0.7       # blocs : en dessous, on passe en approche fine
@@ -84,6 +92,17 @@ class Config:
     mine_duration: float = 10.0
     # Ne miner que si le bloc visé est du type enregistré (sinon : étape suivante).
     check_block: bool = True
+    # Ne miner que le bloc aux coordonnées enregistrées (sinon : étape suivante).
+    # Faux = miner quand même le bloc visé s'il est du bon type.
+    strict_target: bool = True
+    # Hauteur des yeux au-dessus des pieds (1.62 debout, 1.27 accroupi) : sert à
+    # calculer l'angle vers le bloc enregistré depuis la position réelle.
+    eye_height: float = 1.62
+
+    # Étape « commande » : le bot s'arrête, ouvre le chat, tape la commande, valide,
+    # puis attend command_wait secondes avant de continuer (sauf durée propre à l'étape).
+    command_wait: float = 3.0
+    command_open_delay: float = 0.3  # s laissées au chat pour s'ouvrir avant de taper
 
     @classmethod
     def load(cls) -> "Config":

@@ -21,6 +21,7 @@ INPUT_KEYBOARD = 1
 
 KEYEVENTF_EXTENDEDKEY = 0x0001
 KEYEVENTF_KEYUP = 0x0002
+KEYEVENTF_UNICODE = 0x0004
 KEYEVENTF_SCANCODE = 0x0008
 
 MOUSEEVENTF_MOVE = 0x0001
@@ -92,6 +93,26 @@ def game_has_focus(title_regex: str) -> bool:
     return re.search(title_regex, foreground_title()) is not None
 
 
+user32.MapVirtualKeyW.argtypes = (wintypes.UINT, wintypes.UINT)
+user32.MapVirtualKeyW.restype = wintypes.UINT
+user32.GetKeyNameTextW.argtypes = (wintypes.LONG, wintypes.LPWSTR, ctypes.c_int)
+user32.GetKeyNameTextW.restype = ctypes.c_int
+MAPVK_VK_TO_VSC = 0
+
+
+def scancode_from_vk(vk: int) -> int:
+    """Scan code (position physique) d'une touche virtuelle ; 0 si inconnu."""
+    return user32.MapVirtualKeyW(vk, MAPVK_VK_TO_VSC)
+
+
+def key_name(scancode: int) -> str:
+    """Nom de la touche dans la disposition actuelle (ex. 0x11 -> « Z » en AZERTY)."""
+    buf = ctypes.create_unicode_buffer(64)
+    if user32.GetKeyNameTextW(scancode << 16, buf, 64) > 0:
+        return buf.value
+    return f"scan code {scancode}"
+
+
 class Input:
     """Envoie les entrées et mémorise ce qui est enfoncé pour pouvoir tout relâcher."""
 
@@ -137,6 +158,22 @@ class Input:
         self.key_down(scancode)
         time.sleep(hold)
         self.key_up(scancode)
+
+    def type_text(self, text: str, delay: float = 0.01) -> None:
+        """Tape un texte (caractères Unicode, indépendant de la disposition clavier).
+
+        Chaque caractère est envoyé appui + relâchement dans le même SendInput :
+        rien ne peut rester enfoncé.
+        """
+        raw = text.encode("utf-16-le")
+        for i in range(0, len(raw), 2):
+            code = int.from_bytes(raw[i:i + 2], "little")
+            down, up = INPUT(type=INPUT_KEYBOARD), INPUT(type=INPUT_KEYBOARD)
+            down.ki = KEYBDINPUT(0, code, KEYEVENTF_UNICODE, 0, 0)
+            up.ki = KEYBDINPUT(0, code, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP, 0, 0)
+            with self._lock:
+                _send(down, up)
+            time.sleep(delay)
 
     # --- souris ------------------------------------------------------------
     def mouse_move(self, dx: float, dy: float) -> None:

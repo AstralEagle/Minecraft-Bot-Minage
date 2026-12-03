@@ -244,8 +244,11 @@ class App:
                         beep_ok()
                         return
                 cp = cps[self.index]
-                print(f"  → #{self.index + 1}/{len(cps)} [{cp.action}] "
-                      f"({cp.x:.1f}, {cp.y:.1f}, {cp.z:.1f})")
+                if cp.action == "command":
+                    print(f"  → #{self.index + 1}/{len(cps)} [commande] {cp.command}")
+                else:
+                    print(f"  → #{self.index + 1}/{len(cps)} [{cp.action}] "
+                          f"({cp.x:.1f}, {cp.y:.1f}, {cp.z:.1f})")
                 if self.index + 1 < len(cps):
                     next_cp = cps[self.index + 1]
                 else:
